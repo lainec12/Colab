@@ -9,3 +9,8 @@ CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL,
 CREATE INDEX IF NOT EXISTS msg_chat ON messages(chat_id,created);
 
 CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
+
+CREATE TABLE IF NOT EXISTS message_media (message_id TEXT PRIMARY KEY REFERENCES messages(id) ON DELETE CASCADE, data TEXT NOT NULL, duration INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS statuses (id TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE, body TEXT NOT NULL DEFAULT '', image TEXT NOT NULL DEFAULT '', color TEXT NOT NULL, created BIGINT NOT NULL, expires BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS statuses_expires ON statuses(expires);
+CREATE INDEX IF NOT EXISTS statuses_owner ON statuses(owner,expires);
