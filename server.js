@@ -16,6 +16,8 @@ const db={prepare,async batch(items){const c=await pool.connect();try{await c.qu
 await pool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));
 const html=await readFile(new URL('./client.html',import.meta.url));
 const authJs=await readFile(new URL('./public/auth.js',import.meta.url));
+const gifAssets=(await Promise.all([1,2,3,4].map(async n=>JSON.parse(await readFile(new URL('./gifs-'+n+'.json',import.meta.url),'utf8'))))).flat();
+const gifMap=new Map(gifAssets.map(x=>[x.id,x]));
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 const server=http.createServer(async(req,res)=>{
  try{
@@ -23,6 +25,7 @@ const server=http.createServer(async(req,res)=>{
  let result;
  if(url.pathname==='/healthz')result=json({ok:true});
  else if(url.pathname==='/config.json')result=json({authUrl:NEON_AUTH_BASE_URL});
+ else if(url.pathname==='/gifs.json')result=json(gifAssets.map(({id,title,tags})=>({id,title,tags})));else if(url.pathname.startsWith('/gif/')){const asset=gifMap.get(url.pathname.slice(5));result=asset?new Response(Buffer.from(asset.data,'base64'),{headers:{'content-type':'image/gif','cache-control':'public, max-age=86400'}}):json({error:'GIF indisponível.'},404)}
  else if(url.pathname==='/auth.js')result=new Response(authJs,{headers:{'content-type':'application/javascript; charset=utf-8'}});
  else if(url.pathname==='/')result=new Response(html,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
  else if(url.pathname.startsWith('/api/')){
