@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS profiles (id TEXT PRIMARY KEY, name TEXT NOT NULL, username TEXT UNIQUE NOT NULL, bio TEXT DEFAULT '', avatar TEXT DEFAULT '', seen BIGINT DEFAULT 0);
+
+CREATE TABLE IF NOT EXISTS chats (id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, owner TEXT NOT NULL, created BIGINT NOT NULL);
+
+CREATE TABLE IF NOT EXISTS members (chat_id TEXT NOT NULL, user_id TEXT NOT NULL, role TEXT DEFAULT 'member', pinned INTEGER DEFAULT 0, archived INTEGER DEFAULT 0, muted INTEGER DEFAULT 0, last_read BIGINT DEFAULT 0, PRIMARY KEY(chat_id,user_id));
+
+CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, chat_id TEXT NOT NULL, sender TEXT NOT NULL, body TEXT NOT NULL, created BIGINT NOT NULL, edited INTEGER DEFAULT 0, reply_to TEXT, type TEXT DEFAULT 'text');
+
+CREATE INDEX IF NOT EXISTS msg_chat ON messages(chat_id,created);
+
+CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
