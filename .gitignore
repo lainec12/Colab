@@ -1,0 +1,4 @@
+node_modules/
+public/auth.js
+.env
+.env.*
